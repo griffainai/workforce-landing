@@ -2175,7 +2175,13 @@ function submitBeta(inputId, formId, hintId){
   const form = document.getElementById(formId);
   const hint = document.getElementById(hintId);
 
-  // POST to Formspree
+  // POST to both Formspree (email notification) + our own API (waitlist file)
+  fetch('/api/subscribe', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: val, source: formId })
+  }).catch(() => {}); // fire-and-forget, don't block UX
+
   fetch('https://formspree.io/f/xaqlrwpr', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
