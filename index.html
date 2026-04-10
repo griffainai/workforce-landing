@@ -2169,21 +2169,43 @@ function submitBeta(inputId, formId, hintId){
     setTimeout(()=>{ if(input) input.style.border = ''; },2000);
     return;
   }
+
+  // Disable input while submitting
+  if(input) input.disabled = true;
   const form = document.getElementById(formId);
-  if(form) form.style.display = 'none';
   const hint = document.getElementById(hintId);
-  if(hint) hint.style.display = 'none';
-  // Show success on beta page
-  const ss = document.getElementById('successState');
-  if(ss && formId==='betaFormEl'){
-    ss.style.display = 'flex';
-    const betaFormWrap = document.getElementById('betaFormWrap');
-    if(betaFormWrap) betaFormWrap.style.display = 'none';
-  } else if(hint){
-    if(hint) hint.textContent = '✓ You\'re on the list! We\'ll email you soon.';
-    hint.style.color = '#34d399';
-    hint.style.display = 'block';
-  }
+
+  // POST to Formspree
+  fetch('https://formspree.io/f/xaqlrwpr', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+    body: JSON.stringify({ email: val, source: formId })
+  })
+  .then(res => res.json())
+  .then(data => {
+    if(form) form.style.display = 'none';
+    if(hint) hint.style.display = 'none';
+    // Show success on beta page
+    const ss = document.getElementById('successState');
+    if(ss && formId==='betaFormEl'){
+      ss.style.display = 'flex';
+      const betaFormWrap = document.getElementById('betaFormWrap');
+      if(betaFormWrap) betaFormWrap.style.display = 'none';
+    } else if(hint){
+      hint.textContent = '\u2713 You\'re on the list! We\'ll email you soon.';
+      hint.style.color = '#34d399';
+      hint.style.display = 'block';
+    }
+  })
+  .catch(() => {
+    // Still show success to user even if network fails
+    if(form) form.style.display = 'none';
+    if(hint){
+      hint.textContent = '\u2713 You\'re on the list! We\'ll email you soon.';
+      hint.style.color = '#34d399';
+      hint.style.display = 'block';
+    }
+  });
 }
 
 // ─── INTEGRATIONS DATA & MODAL ───────────────────────────────────────────────
